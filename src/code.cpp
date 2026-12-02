@@ -102,6 +102,11 @@ ShapeList::~ShapeList()
 int ShapeList::addShape(Shape *newShapePtr)
 {
     // TODO: implement
+    if (newShapePtr == nullptr) {
+        return -1;
+    }
+    data.push_back(newShapePtr);
+    return 0;
 }
 
 /// Delete the first shape and remove it from the list.
@@ -109,28 +114,40 @@ int ShapeList::addShape(Shape *newShapePtr)
 bool ShapeList::removeFirst()
 {
     // TODO: implement
-    return false;
+    if (data.empty()) {
+        return false;
+    }
+    delete data.front();
+    data.pop_front();
+    return true;
 }
 
 /// Number of shapes in the list.
 int ShapeList::length() const
 {
     // TODO: implement
-    return 0;
+    return data.size();
 }
 
 /// Sum of area() of all shapes (0.0 if empty).
 double ShapeList::totalArea() const
 {
     // TODO: implement
-    return 0.0;
+    double total = 0.0;
+    for (const Shape * shape : data) {
+        total += shape->area();
+    }
+    return total;
 }
 
 /// One line per shape: name, one space, area. Return the number of shapes.
 int ShapeList::printList() const
 {
     // TODO: implement
-    return 0;
+    for (const Shape * shape : data) {
+        std::cout << shape->name() << " " << shape->area() << std::endl;
+    }
+    return data.size();
 }
 
 /// area() of the shape at index, or std::nullopt if index is out of range.
@@ -138,14 +155,23 @@ int ShapeList::printList() const
 std::optional<double> ShapeList::areaAt(int index) const
 {
     // TODO: implement
-    return std::nullopt;
+    if (index < 0 || index >= data.size()) {
+        return std::nullopt;
+    }
+    auto it = std::next(data.begin(), index);
+    return (*it)->area();
+    
 }
 
 /// name() of the shape at index, or std::nullopt if index is out of range.
 std::optional<std::string> ShapeList::nameAt(int index) const
 {
     // TODO: implement
-    return std::nullopt;
+    if (index < 0 || index >= data.size()) {
+        return std::nullopt;
+    }
+    auto it = std::next(data.begin(), index);
+    return (*it)->name();
 }
 
 /// Your own STABLE insertion sort, smallest area first.
@@ -154,12 +180,54 @@ std::optional<std::string> ShapeList::nameAt(int index) const
 /// then move the element there with data.splice(...).
 void ShapeList::insertionSort()
 {
-    // TODO: implement
+    if (data.empty() || data.size() == 1) {
+        return;
+    }
+
+    auto it = data.begin();
+    it++;
+
+    while (it != data.end()) {
+        auto next = it;
+        next++;
+
+        auto pos = it;
+        while (pos != data.begin()) {
+            auto prev = pos;
+            prev--;
+            if (**it < **prev) {
+                pos = prev;
+            } else {
+                break;
+            }
+        }
+
+        if (pos != it) {
+            data.splice(pos, data, it);
+        }
+
+        it = next;
+    }
 }
 
 /// True if no shape is smaller than the one before it.
 bool ShapeList::isSorted() const
 {
-    // TODO: implement
-    return false;
+    if (data.empty() || data.size() == 1) {
+        return true;
+    }
+
+    auto prev = data.begin();
+    auto curr = data.begin();
+    curr++;
+
+    while (curr != data.end()) {
+        if (**curr < **prev) {
+            return false;
+        }
+        prev = curr;
+        curr++;
+    }
+
+    return true;
 }
